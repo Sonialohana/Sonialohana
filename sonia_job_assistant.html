@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonia Devi — Job Assistant</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#fff;--bg2:#f8f7f4;--bg3:#f1efe8;--text:#1a1a1a;--text2:#666;--text3:#999;--border:#e0ddd5;--blue:#185FA5;--blue-bg:#E6F1FB;--blue-text:#0C447C;--green-bg:#EAF3DE;--green-text:#27500A;--amber-bg:#FAEEDA;--amber-text:#633806;--teal-bg:#E1F5EE;--teal-text:#085041;--red:#E24B4A;--red-bg:#FCEBEB;--radius:8px;--radius-lg:12px}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;min-height:100vh;padding:24px 16px;color:var(--text)}
+  .container{max-width:780px;margin:0 auto}
+  .header{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:var(--blue-text);flex-shrink:0}
+  .header-info h1{font-size:20px;font-weight:600;color:var(--text)}
+  .header-info p{font-size:13px;color:var(--text2);margin-top:2px}
+  .tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--radius-lg);padding:4px;margin-bottom:24px}
+  .tab{flex:1;padding:8px 10px;font-size:13px;cursor:pointer;border-radius:var(--radius);border:none;background:transparent;color:var(--text2);transition:all 0.15s;font-family:inherit;font-weight:500}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:14px}
+  .card-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.04em}
+  label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+  input,select,textarea{width:100%;padding:9px 12px;font-size:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;outline:none;transition:border-color 0.15s;margin-bottom:12px}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  textarea{resize:vertical;min-height:120px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:140px}
+  .btn{padding:9px 18px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-weight:500;transition:all 0.15s;margin-right:8px;margin-top:4px}
+  .btn:hover{background:var(--bg2);border-color:#ccc}
+  .btn:active{transform:scale(0.98)}
+  .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn.primary:hover{background:#0C447C}
+  .btn:disabled{opacity:0.5;cursor:not-allowed}
+  .btn.sm{padding:5px 12px;font-size:12px;margin-right:6px;margin-top:0}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;margin:2px;font-weight:500}
+  .b-blue{background:var(--blue-bg);color:var(--blue-text)}
+  .b-amber{background:var(--amber-bg);color:var(--amber-text)}
+  .b-green{background:var(--green-bg);color:var(--green-text)}
+  .b-teal{background:var(--teal-bg);color:var(--teal-text)}
+  .b-gray{background:var(--bg3);color:var(--text2)}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;text-align:center}
+  .stat-n{font-size:22px;font-weight:600;color:var(--text)}
+  .stat-l{font-size:11px;color:var(--text2);margin-top:2px}
+  .loading{color:var(--text2);font-size:13px;padding:2rem;text-align:center}
+  .loading::after{content:'';display:inline-block;animation:dots 1.2s infinite}
+  @keyframes dots{0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+  .result-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;font-size:13px;line-height:1.8;white-space:pre-wrap;max-height:380px;overflow-y:auto;margin-top:12px}
+  .job-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:12px;transition:border-color 0.15s}
+  .job-card:hover{border-color:#aaa}
+  .job-title{font-size:15px;font-weight:600;margin-bottom:2px}
+  .job-meta{font-size:12px;color:var(--text2);margin-bottom:8px}
+  .job-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+  .job-match{font-size:12px;color:var(--blue);margin-bottom:10px;font-weight:500}
+  .t-table{width:100%;border-collapse:collapse}
+  .t-table th{font-size:11px;color:var(--text2);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.04em}
+  .t-table td{font-size:13px;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .t-table select{padding:4px 8px;font-size:12px;margin:0;width:auto}
+  .empty{text-align:center;padding:3rem;color:var(--text3);font-size:14px}
+  .delete-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:4px;line-height:1}
+  .delete-btn:hover{opacity:0.7}
+  .notice{background:var(--amber-bg);border:1px solid #FAC775;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--amber-text);margin-bottom:14px}
+  .error-box{background:var(--red-bg);border:1px solid #F7C1C1;border-radius:var(--radius);padding:10px 14px;font-size:13px;color:#A32D2D;margin-top:10px}
+  @media(max-width:520px){.stats-row{grid-template-columns:repeat(2,1fr)}.tabs .tab{font-size:12px;padding:7px 6px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="avatar">SD</div>
+    <div class="header-info">
+      <h1>Sonia Devi — Job Assistant</h1>
+      <p>Senior Associate I · PwC Pakistan · Chartered Accountant</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="go('profile')">Profile</button>
+    <button class="tab" onclick="go('search')">Job Search</button>
+    <button class="tab" onclick="go('cover')">Cover Letter</button>
+    <button class="tab" onclick="go('tracker')">Tracker</button>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="profile" class="panel active">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">3+</div><div class="stat-l">years exp</div></div>
+      <div class="stat"><div class="stat-n">CA</div><div class="stat-l">qualified</div></div>
+      <div class="stat"><div class="stat-n">PKR 273B</div><div class="stat-l">largest audit</div></div>
+      <div class="stat"><div class="stat-n">10</div><div class="stat-l">team led</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Current role</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:3px">Senior Associate I — A.F Ferguson & Co. (PwC Pakistan)</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Dec 2022 – Present · Karachi, Pakistan</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">Led statutory audits for Mashreq Bank, Raqami Islamic Digital Bank, Al-Baraka Bank (PKR 273B assets), and State Bank of Pakistan. IFRS 9 ECL modelling, Basel II/III compliance, group reporting to PwC Bahrain as primary liaison.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Skills</div>
+      <span class="badge b-blue">IFRS · ISAs</span>
+      <span class="badge b-blue">IFRS 9 / ECL</span>
+      <span class="badge b-blue">Basel II & III</span>
+      <span class="badge b-blue">PwC Aura</span>
+      <span class="badge b-blue">SBP Prudential Regs</span>
+      <span class="badge b-amber">Excel Advanced</span>
+      <span class="badge b-amber">Power BI</span>
+      <span class="badge b-amber">Python · SQL</span>
+      <span class="badge b-teal">Blockchain / Solana</span>
+      <span class="badge b-teal">Tokenization</span>
+      <span class="badge b-green">External Audit</span>
+      <span class="badge b-green">Team Leadership</span>
+    </div>
+    <div class="card">
+      <div class="card-title">Preferences</div>
+      <div style="font-size:13px;color:var(--text2);line-height:2">
+        <strong style="color:var(--text)">Notice period:</strong> 2 months &nbsp;·&nbsp;
+        <strong style="color:var(--text)">Relocation:</strong> Open &nbsp;·&nbsp;
+        <strong style="color:var(--text)">Travel:</strong> Available<br>
+        <strong style="color:var(--text)">Languages:</strong> English, Urdu, Sindhi (all fluent)
+      </div>
+    </div>
+    <button class="btn primary" onclick="go('search')">Find jobs for Sonia →</button>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="search" class="panel">
+    <div class="notice">Powered by Claude AI — searches the web for real, current job postings matching Sonia's profile.</div>
+    <div class="card">
+      <div class="row">
+        <div class="col"><label>Job title / role</label><input id="sRole" placeholder="e.g. Audit Manager" value="Audit Manager"></div>
+        <div class="col"><label>Location</label><input id="sLoc" placeholder="e.g. Dubai, London, Remote" value="Dubai"></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>Industry (optional)</label><input id="sInd" placeholder="e.g. Big 4, Banking, Fintech"></div>
+        <div class="col"><label>Employment type</label>
+          <select id="sType"><option>Full-time</option><option>Part-time</option><option>Contract</option></select>
+        </div>
+      </div>
+      <div id="apiKeyRow">
+        <label>Anthropic API key <span style="color:var(--text3);font-weight:400">(saved in browser only)</span></label>
+        <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+      </div>
+      <button class="btn primary" id="searchBtn" onclick="doSearch()">Search jobs →</button>
+    </div>
+    <div id="searchOut"></div>
+  </div>
+
+  <!-- COVER LETTER -->
+  <div id="cover" class="panel">
+    <div class="card">
+      <label>Job title & company</label>
+      <input id="cTitle" placeholder="e.g. Senior Audit Manager at KPMG Dubai">
+      <label>Job description / requirements</label>
+      <textarea id="cDesc" placeholder="Paste the job description or key requirements here..."></textarea>
+      <div id="apiKeyRow2">
+        <label>Anthropic API key <span style="color:var(--text3);font-weight:400">(saved in browser only)</span></label>
+        <input id="apiKey2" type="password" placeholder="sk-ant-..." autocomplete="off">
+      </div>
+      <button class="btn primary" id="clBtn" onclick="doLetter()">Generate cover letter →</button>
+      <button class="btn" onclick="copyLetter()">Copy text</button>
+    </div>
+    <div id="coverOut"></div>
+  </div>
+
+  <!-- TRACKER -->
+  <div id="tracker" class="panel">
+    <div class="card">
+      <div class="card-title">Add application</div>
+      <div class="row">
+        <div class="col"><label>Company</label><input id="tCo" placeholder="e.g. KPMG"></div>
+        <div class="col"><label>Role</label><input id="tRo" placeholder="e.g. Audit Manager"></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>Location</label><input id="tLo" placeholder="e.g. Dubai"></div>
+        <div class="col"><label>Status</label>
+          <select id="tSt">
+            <option value="wishlist">Wishlist</option>
+            <option value="applied">Applied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn primary" onclick="addApp()">Add application →</button>
+    </div>
+    <div class="stats-row" id="tStats"></div>
+    <div id="tList"></div>
+  </div>
+
+</div>
+
+<script>
+var apps = JSON.parse(localStorage.getItem('sonia_apps_v2') || '[]');
+var jobs = [];
+var letter = '';
+
+var PROFILE = "Sonia Devi | Chartered Accountant (ICAP 2025) | M.Com (HEC 2025-26) | Senior Associate I at A.F Ferguson & Co. (PwC Pakistan) | 3+ years external audit in financial services and banking | Led statutory audits for Mashreq Bank, Raqami Islamic Digital Bank, Al-Baraka Bank (PKR 273B assets), State Bank of Pakistan | Expertise: IFRS full suite, IFRS 9 ECL modelling, Basel II/III capital adequacy (CET1/Tier 1/Tier 2), SBP Prudential Regulations, ISAs, PwC Aura platform | Technical: Excel Advanced, Power BI, Python, SQL | Emerging tech: Blockchain fundamentals, Solana development (Rust), tokenization of financial assets | Early promotion twice, consistently High Performer at PwC, ICAP national recognition (1 of 2 nationwide), led teams of up to 10 | Karachi Pakistan, willing to relocate globally, 2 months notice | Languages: English, Urdu, Sindhi (all fluent)";
+
+function getKey() {
+  var k = document.getElementById('apiKey') && document.getElementById('apiKey').value.trim();
+  if(!k) k = document.getElementById('apiKey2') && document.getElementById('apiKey2').value.trim();
+  if(!k) k = localStorage.getItem('sonia_api_key') || '';
+  if(k) localStorage.setItem('sonia_api_key', k);
+  return k;
+}
+
+// pre-fill saved key
+window.addEventListener('load', function() {
+  var saved = localStorage.getItem('sonia_api_key') || '';
+  if(saved) {
+    if(document.getElementById('apiKey')) document.getElementById('apiKey').value = saved;
+    if(document.getElementById('apiKey2')) document.getElementById('apiKey2').value = saved;
+  }
+  renderTracker();
+});
+
+function go(t) {
+  document.querySelectorAll('.tab').forEach(function(e,i){
+    e.classList.toggle('active', ['profile','search','cover','tracker'][i]===t);
+  });
+  document.querySelectorAll('.panel').forEach(function(e){e.classList.remove('active')});
+  document.getElementById(t).classList.add('active');
+  if(t==='tracker') renderTracker();
+}
+
+async function doSearch() {
+  var role = document.getElementById('sRole').value.trim();
+  var loc = document.getElementById('sLoc').value.trim();
+  var ind = document.getElementById('sInd').value.trim();
+  var key = getKey();
+  if(!role){alert('Please enter a job title.');return;}
+  if(!key){alert('Please enter your Anthropic API key. Get one free at console.anthropic.com');return;}
+  var btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.textContent = 'Searching...';
+  document.getElementById('searchOut').innerHTML = '<div class="loading">Searching for jobs for Sonia</div>';
+  var prompt = 'Search the web for 5 current job openings.\nRole: '+role+'\nLocation: '+(loc||'anywhere')+'\nIndustry: '+(ind||'any')+'\nCandidate profile: '+PROFILE+'\n\nReturn ONLY a valid JSON array (no markdown, no extra text). Each object must have these exact keys:\n- title (string)\n- company (string)\n- location (string)\n- description (2 sentences about the role)\n- match (1 sentence: why this suits Sonia specifically)\n- url (string: actual job posting URL or empty string)\n- salary (string: salary range if shown, else empty string)';
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){var err=await res.json();throw new Error(err.error&&err.error.message||'API error');}
+    var data = await res.json();
+    var text = data.content.filter(function(b){return b.type==='text'}).map(function(b){return b.text}).join('');
+    var s = text.indexOf('['), e = text.lastIndexOf(']');
+    if(s===-1||e===-1) throw new Error('No JSON found in response');
+    jobs = JSON.parse(text.slice(s,e+1));
+    renderJobs();
+  } catch(err) {
+    document.getElementById('searchOut').innerHTML = '<div class="error-box">Error: '+err.message+'. Please check your API key and try again.</div>';
+  }
+  btn.disabled = false; btn.textContent = 'Search jobs →';
+}
+
+function renderJobs() {
+  if(!jobs.length){document.getElementById('searchOut').innerHTML='<div class="empty">No jobs found. Try different keywords.</div>';return;}
+  document.getElementById('searchOut').innerHTML = jobs.map(function(j,i){
+    return '<div class="job-card"><div class="job-title">'+j.title+'</div><div class="job-meta">'+j.company+' · '+j.location+(j.salary?' · '+j.salary:'')+'</div><div class="job-desc">'+j.description+'</div><div class="job-match">✓ '+j.match+'</div><div><button class="btn sm" onclick="useCL('+i+')">Write cover letter →</button><button class="btn sm" onclick="useTrack('+i+')">Add to tracker →</button>'+(j.url?'<a href="'+j.url+'" target="_blank"><button class="btn sm">View posting →</button></a>':'')+'</div></div>';
+  }).join('');
+}
+
+function useCL(i) {
+  document.getElementById('cTitle').value = jobs[i].title+' at '+jobs[i].company;
+  document.getElementById('cDesc').value = jobs[i].description+'\nLocation: '+jobs[i].location;
+  go('cover');
+}
+
+function useTrack(i) {
+  document.getElementById('tCo').value = jobs[i].company;
+  document.getElementById('tRo').value = jobs[i].title;
+  document.getElementById('tLo').value = jobs[i].location;
+  go('tracker');
+}
+
+async function doLetter() {
+  var title = document.getElementById('cTitle').value.trim();
+  var desc = document.getElementById('cDesc').value.trim();
+  var key = getKey();
+  if(!title&&!desc){alert('Please enter a job title or description.');return;}
+  if(!key){alert('Please enter your Anthropic API key.');return;}
+  var btn = document.getElementById('clBtn');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  document.getElementById('coverOut').innerHTML = '<div class="loading">Crafting a tailored cover letter</div>';
+  var prompt = 'Write a professional, tailored cover letter for Sonia Devi applying for: '+title+'.\n\nJob description: '+desc+'\n\nCandidate profile: '+PROFILE+'\n\nInstructions:\n- Write in first person as Sonia Devi\n- 3-4 paragraphs, professional and warm\n- Open with "Dear Hiring Manager,"\n- Highlight 2-3 most relevant experiences from her profile\n- Include a specific achievement with numbers (e.g. PKR 273B balance sheet audit, team of 10)\n- Close with confidence\n- End with "Sincerely,\\nSonia Devi"\n- No address headers or date';
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){var err=await res.json();throw new Error(err.error&&err.error.message||'API error');}
+    var data = await res.json();
+    letter = data.content.filter(function(b){return b.type==='text'}).map(function(b){return b.text}).join('');
+    document.getElementById('coverOut').innerHTML = '<div class="result-box">'+letter+'</div>';
+  } catch(err) {
+    document.getElementById('coverOut').innerHTML = '<div class="error-box">Error: '+err.message+'</div>';
+  }
+  btn.disabled = false; btn.textContent = 'Generate cover letter →';
+}
+
+function copyLetter() {
+  if(letter) navigator.clipboard.writeText(letter).then(function(){alert('Copied to clipboard!')}).catch(function(){});
+}
+
+function addApp() {
+  var co = document.getElementById('tCo').value.trim();
+  var ro = document.getElementById('tRo').value.trim();
+  if(!co||!ro){alert('Please enter company and role.');return;}
+  apps.push({id:Date.now(),company:co,role:ro,location:document.getElementById('tLo').value.trim(),status:document.getElementById('tSt').value,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
+  saveApps();
+  document.getElementById('tCo').value='';document.getElementById('tRo').value='';document.getElementById('tLo').value='';
+  renderTracker();
+}
+
+function saveApps(){localStorage.setItem('sonia_apps_v2',JSON.stringify(apps));}
+
+function setStatus(id,v){apps=apps.map(function(a){return a.id===id?Object.assign({},a,{status:v}):a});saveApps();}
+
+function removeApp(id){if(confirm('Remove this application?')){apps=apps.filter(function(a){return a.id!==id});saveApps();renderTracker();}}
+
+function renderTracker() {
+  var c={wishlist:0,applied:0,interview:0,offer:0,rejected:0};
+  apps.forEach(function(a){if(c[a.status]!==undefined)c[a.status]++;});
+  document.getElementById('tStats').innerHTML='<div class="stat"><div class="stat-n">'+apps.length+'</div><div class="stat-l">total</div></div><div class="stat"><div class="stat-n">'+c.applied+'</div><div class="stat-l">applied</div></div><div class="stat"><div class="stat-n">'+c.interview+'</div><div class="stat-l">interviews</div></div><div class="stat"><div class="stat-n">'+c.offer+'</div><div class="stat-l">offers</div></div>';
+  if(!apps.length){document.getElementById('tList').innerHTML='<div class="card"><div class="empty">No applications yet. Search for jobs and add them here.</div></div>';return;}
+  var rows=apps.map(function(a){return'<tr><td><strong>'+a.company+'</strong><br><span style="font-size:12px;color:var(--text2)">'+a.role+'</span></td><td style="color:var(--text2)">'+( a.location||'—')+'</td><td>'+a.date+'</td><td><select onchange="setStatus('+a.id+',this.value)" style="padding:4px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px;margin:0;background:var(--bg)">'+['wishlist','applied','interview','offer','rejected'].map(function(s){return'<option value="'+s+'"'+(a.status===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'}).join('')+'</select></td><td><button class="delete-btn" onclick="removeApp('+a.id+')" title="Remove">×</button></td></tr>';}).join('');
+  document.getElementById('tList').innerHTML='<div class="card" style="padding:0;overflow:hidden"><table class="t-table"><thead><tr><th>Company & Role</th><th>Location</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+</script>
+</body>
+</html>
